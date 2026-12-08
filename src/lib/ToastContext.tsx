@@ -85,21 +85,21 @@ export const ToastProvider: React.FC<{ children: ReactNode }> = ({ children }) =
                   : isError
                   ? 'bg-zinc-900/95 border-rose-500/30 text-zinc-100'
                   : isWarning
-                  ? 'bg-zinc-900/95 border-amber-500/30 text-zinc-100'
-                  : 'bg-zinc-900/95 border-violet-500/30 text-zinc-100'
+                  ? 'bg-zinc-900/95 border-yellow-500/30 text-zinc-100'
+                  : 'bg-zinc-900/95 border-white/20 text-zinc-100'
               }`}
             >
               <div className="shrink-0 mt-0.5">
                 {isSuccess && <CheckCircle2 className="h-5 w-5 text-emerald-400" />}
                 {isError && <AlertCircle className="h-5 w-5 text-rose-400" />}
-                {isWarning && <AlertTriangle className="h-5 w-5 text-amber-400" />}
-                {isInfo && <Info className="h-5 w-5 text-violet-400" />}
+                {isWarning && <AlertTriangle className="h-5 w-5 text-yellow-400" />}
+                {isInfo && <Info className="h-5 w-5 text-text-1" />}
               </div>
 
               <div className="flex-1 min-w-0 pr-1">
                 {t.title && (
                   <h5 className={`text-xs font-bold uppercase tracking-wider mb-0.5 ${
-                    isSuccess ? 'text-emerald-400' : isError ? 'text-rose-400' : isWarning ? 'text-amber-400' : 'text-violet-400'
+                    isSuccess ? 'text-emerald-400' : isError ? 'text-rose-400' : isWarning ? 'text-yellow-400' : 'text-text-1'
                   }`}>
                     {t.title}
                   </h5>

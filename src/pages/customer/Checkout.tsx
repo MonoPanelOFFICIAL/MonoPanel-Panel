@@ -215,12 +215,12 @@ export const Checkout: React.FC<CheckoutProps> = ({ onNavigate, params }) => {
       <div className="p-4 sm:p-6 max-w-2xl mx-auto text-center space-y-4 pt-16">
         <AlertTriangle className="h-10 w-10 text-amber-400 mx-auto" />
         <h1 className="text-xl font-bold text-white">No plan selected</h1>
-        <p className="text-xs text-zinc-400">Head back to pricing and pick a plan to check out.</p>
+        <p className="text-xs text-zinc-400">Head back to the plans page and pick a plan to check out.</p>
         <button
-          onClick={() => onNavigate('pricing')}
+          onClick={() => onNavigate('upgrade')}
           className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-xs text-zinc-950 bg-gradient-to-r ${accentClasses.gradient}`}
         >
-          <ArrowLeft className="h-4 w-4" /> Back to Pricing
+          <ArrowLeft className="h-4 w-4" /> Back to plans
         </button>
       </div>
     );
@@ -419,8 +419,8 @@ export const Checkout: React.FC<CheckoutProps> = ({ onNavigate, params }) => {
 
   return (
     <div className="p-4 sm:p-6 max-w-2xl mx-auto space-y-6">
-      <button onClick={() => onNavigate('pricing')} className="flex items-center gap-1.5 text-xs text-zinc-400 hover:text-white">
-        <ArrowLeft className="h-3.5 w-3.5" /> Back to Pricing
+      <button onClick={() => onNavigate('upgrade')} className="flex items-center gap-1.5 text-xs text-zinc-400 hover:text-white">
+        <ArrowLeft className="h-3.5 w-3.5" /> Back to plans
       </button>
 
       <div className="rounded-3xl bg-zinc-900 border border-zinc-800 p-6 space-y-6">

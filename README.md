@@ -4,7 +4,7 @@
 
 <br/>
 
-**The website, billing system and admin panel behind MonoPanel — Discord Bot Hosting & VPS Hosting.**
+**The hosting panel behind MonoPanel: servers, billing, support and admin in one app.**
 <br/>
 <sub>Black & white. Fast. Built to be run and edited by the people who host on it.</sub>
 
@@ -20,7 +20,6 @@
 
 <br/>
 
-[**Preview**](#-preview) ·
 [**Features**](#-features) ·
 [**Quick start**](#-quick-start) ·
 [**Architecture**](#-architecture) ·
@@ -38,9 +37,9 @@
 
 ## ◼ What is MonoPanel?
 
-MonoPanel is the full-stack web platform for **MonoPanel**. One repo gives you a public marketing site, customer accounts, a billing and order system, a support desk, an in-dashboard mail inbox and a complete admin panel — with **no external database to set up**.
+MonoPanel is the hosting panel itself. There is no marketing website in this repo any more: opening the site takes you to the sign-in page, and everything after that is the panel. One repo gives you customer accounts, a billing and order system, a support desk, an in-dashboard mail inbox and a complete admin panel, with **no external database to set up**.
 
-It can sell up to five kinds of hosting. **You choose which ones in Admin → Hosting Types**; anything you leave off disappears from the whole site (home page, pricing, navigation, checkout, customer panel, admin menu and API), so you only ever sell what you actually run.
+It can sell up to five kinds of hosting. **You choose which ones in Admin → Hosting Types**; anything you leave off disappears from the whole panel (navigation, checkout, customer pages, admin menu and API), so you only ever sell what you actually run.
 
 | Hosting type | What customers get |
 | --- | --- |
@@ -50,7 +49,7 @@ It can sell up to five kinds of hosting. **You choose which ones in Admin → Ho
 | ⬢ **Node.js Hosting** | Node 20/22/24 apps with install/build tasks, Git deploy, live console |
 | 🎵 **Lavalink Hosting** | Lavalink v4 nodes with generated config, plugin manager, live player stats and connection details |
 
-Plans, pricing and features are pulled live from your product catalogue. `.env.example` starts with **all five** types switched on. Change the selection any time on the Hosting Types page: the website updates immediately for every visitor (no rebuild, no restart). An install with no `MONOPANEL_HOSTINGS` line keeps selling Bot + VPS only, as earlier versions did.
+Plans, pricing and features are pulled live from your product catalogue. `.env.example` starts with **all five** types switched on. Change the selection any time on the Hosting Types page: the panel updates immediately for every user (no rebuild, no restart). An install with no `MONOPANEL_HOSTINGS` line keeps selling Bot + VPS only, as earlier versions did.
 
 **Choosing the selection without the admin UI:** set `MONOPANEL_HOSTINGS="bot,nodejs,lavalink"` in `.env`. It is the starting selection; once an admin saves one on the Hosting Types page, that choice wins.
 
@@ -59,63 +58,19 @@ Plans, pricing and features are pulled live from your product catalogue. `.env.e
 
 ---
 
-## ◼ Preview
-
-<div align="center">
-
-<img src="assets/preview-combined.png" alt="MonoPanel preview: Discord Bot Hosting and VPS Hosting pages" width="80%" />
-
-</div>
-
-<table>
-<tr>
-<td width="50%" align="center">
-
-<img src="assets/preview-discord-bot.png" alt="Discord Bot Hosting page" width="100%" />
-
-**Discord Bot Hosting**
-<br/><sub>Node.js, Python, Bun & Go, always on</sub>
-
-</td>
-<td width="50%" align="center">
-
-<img src="assets/preview-vps.png" alt="VPS Hosting page" width="100%" />
-
-**VPS Hosting**
-<br/><sub>Full root access, any OS image</sub>
-
-</td>
-</tr>
-</table>
-
----
-
-## ◼ At a glance
-
-<table>
-<tr>
-<td align="center" width="25%"><h3>2</h3><sub>Products sold</sub></td>
-<td align="center" width="25%"><h3>5</h3><sub>User roles</sub></td>
-<td align="center" width="25%"><h3>1</h3><sub>Database: PostgreSQL</sub></td>
-<td align="center" width="25%"><h3>4</h3><sub>Payment methods</sub></td>
-</tr>
-</table>
-
----
-
 ## ✦ Features
 
 <details open>
-<summary><b>🌐 Public website</b></summary>
+<summary><b>🌐 Pages that work without signing in</b></summary>
 <br/>
 
 | | |
 |---|---|
-| **Home page** | Fully redesigned black & white layout: ticker, product cards, infrastructure section, stats, FAQ |
-| **Live pricing** | Product cards read prices and feature lists from your real plans, so the site never drifts from what you sell |
-| **Product pages** | Dedicated **Bot Hosting**, **VPS Hosting** and **Pricing** pages |
-| **Status page** | Incident tracking and scheduled maintenance |
-| **Docs & legal** | Docs page plus editable legal pages (Terms, Privacy, …) |
+| **Sign in / Register** | Email + password, plus optional Google and Discord |
+| **Status** | Incident tracking and scheduled maintenance |
+| **Legal** | Editable Terms, Privacy and Acceptable Use pages |
+
+Old website addresses still work: `/pricing` opens **Upgrade**, `/bot`, `/vps`, `/website`, `/nodejs` and `/lavalink` open the matching list in the panel.
 
 </details>
 
@@ -267,71 +222,10 @@ The panel talks to every daemon over HMAC-signed HTTP. There is **no installer y
 
 ## ✦ Admin panel
 
-<div align="center">
-
-<img src="assets/preview-admin-combined.png" alt="MonoPanel admin panel: control plane menu and system overview" width="80%" />
-
-</div>
-
-<table>
-<tr>
-<td width="50%" align="center">
-
-<img src="assets/preview-admin-menu.png" alt="Admin control plane menu" width="100%" />
-
-**Admin control plane**
-<br/><sub>Every admin tool in one sidebar</sub>
-
-</td>
-<td width="50%" align="center">
-
-<img src="assets/preview-admin-overview.png" alt="System overview dashboard" width="100%" />
-
-**System overview**
-<br/><sub>Users, revenue, orders and tickets at a glance</sub>
-
-</td>
-</tr>
-</table>
-
-<table>
-<tr>
-<td width="33%" valign="top">
-
-**People**
-- User Accounts
-- Support Queue
-- Mail Center
-
-</td>
-<td width="33%" valign="top">
-
-**Commerce**
-- Products & Plans
-- Orders & Billing
-- Coupons
-
-</td>
-<td width="33%" valign="top">
-
-**Platform**
-- System Overview
-- Announcements
-- Discord Integration
-- Fonts & Themes
-- Audit Trail
-- REST API Keys
-- Legal & Policies
-- Platform Settings
-- Panel Integration
-
-</td>
-</tr>
-</table>
-
 **System Overview** shows total users, total revenue (with the last 30 days), orders with pending approvals, and support tickets awaiting a reply. **Quick Actions** jump straight to pending orders, open tickets and coupons, and **User Snapshot** splits accounts into total, active and suspended.
 
-### 🔗 Panel Integration & Quick Links
+#
+## 🔗 Panel Integration & Quick Links
 
 **Admin → Panel Integration** lets you add, edit and remove **Quick Links** (label + URL, up to **12**), for example a Discord bot panel, a VPS panel or a status page.
 
@@ -596,12 +490,14 @@ MonoPanel/
 │   ├── App.tsx              # Page routing and layout
 │   ├── index.css            # Theme tokens: fonts and the black & white colour ramp
 │   ├── types.ts             # Shared TypeScript types
-│   ├── components/          # Navbar, Footer, Sidebar, logo, ...
+│   ├── components/          # SiteSidebar (the one navigation), PublicBar, panel + admin shells, UI kit
 │   ├── lib/                 # Theme, branding and auth contexts, API helper
 │   └── pages/
-│       ├── public/          # Home, Bot Hosting, VPS Hosting, Pricing, Status, Docs
+│       ├── public/          # Status, Legal pages, 404 (no sign-in needed)
 │       ├── auth/            # Login, Register
-│       ├── customer/        # Dashboard, Billing, Checkout, Mail, Tickets, Settings
+│       ├── panel/           # Servers, server tabs, create, upgrade, store, earn, addons
+│       ├── vps/             # VPS list, deploy and server pages
+│       ├── customer/        # Billing, Checkout, Mail, Tickets, Settings
 │       └── admin/           # Every admin page
 ├── public/                  # Logos and favicon
 └── data/                    # Runtime files (uploads, backups, generated key files), never committed. The database is PostgreSQL
@@ -618,7 +514,7 @@ Everything lives under **`/api/v1/`**:
 | `support` | Tickets |
 | `mail` | Inbox and broadcasts |
 | `admin` | Admin panel operations |
-| `public` | Public site data (plans, branding) |
+| `public` | Data the sign-in and status pages need (branding, auth providers) |
 | `discord` | Discord linking and integration |
 | `status` | Incidents and maintenance |
 | `api-keys` | REST API keys |

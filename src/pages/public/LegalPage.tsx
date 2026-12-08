@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Shield, FileText, Lock, Scale, Printer, ArrowLeft, CheckCircle2, Clock, Calendar } from 'lucide-react';
 import { apiRequest } from '../../lib/api';
+import { useAuth } from '../../lib/AuthContext';
 import { LegalPage as LegalDocType } from '../../types';
 import { MarkdownRenderer } from '../../components/MarkdownRenderer';
 
@@ -10,6 +11,7 @@ interface LegalPageProps {
 }
 
 export const LegalPage: React.FC<LegalPageProps> = ({ initialSlug = 'terms', onNavigate }) => {
+  const { user } = useAuth();
   const [currentSlug, setCurrentSlug] = useState<string>(initialSlug);
   const [document, setDocument] = useState<LegalDocType | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
@@ -47,17 +49,17 @@ export const LegalPage: React.FC<LegalPageProps> = ({ initialSlug = 'terms', onN
   };
 
   return (
-    <div className="min-h-screen bg-zinc-950 text-zinc-100 py-10 px-4 sm:px-6 lg:px-8">
+    <div className="text-zinc-100 py-2">
       <div className="max-w-4xl mx-auto space-y-8">
         
         {/* Navigation & Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-zinc-800/80 pb-6">
           <button
-            onClick={() => onNavigate('home')}
-            className="inline-flex items-center gap-2 text-xs font-semibold text-zinc-400 hover:text-amber-400 transition"
+            onClick={() => onNavigate(user ? 'servers' : 'login')}
+            className="inline-flex items-center gap-2 text-xs font-semibold text-zinc-400 hover:text-text-1 transition"
           >
             <ArrowLeft className="h-4 w-4" />
-            <span>Back to Home</span>
+            <span>{user ? 'Back to my servers' : 'Back to sign in'}</span>
           </button>
 
           <div className="flex items-center gap-3">

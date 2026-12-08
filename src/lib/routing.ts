@@ -12,8 +12,9 @@ export function parseUrlToRoute(pathname: string, search: string): RouteState {
 
   const pathParts = pathname.split('/').filter(Boolean);
 
+  // There is no marketing website any more: the root URL is the panel (the auth guard sends signed-out visitors to /login).
   if (pathParts.length === 0) {
-    return { page: 'home', params: queryObj };
+    return { page: 'servers', params: queryObj };
   }
 
   const first = pathParts[0].toLowerCase();
@@ -21,16 +22,17 @@ export function parseUrlToRoute(pathname: string, search: string): RouteState {
   // Direct link to the not-found page itself (e.g. shared/bookmarked)
   if (first === '404' || first === 'not-found') return { page: 'not-found', params: queryObj };
 
-  // Public pages
-  if (first === 'home') return { page: 'home', params: queryObj };
-  if (first === 'vps') return { page: 'vps', params: queryObj };
-  if (first === 'bot') return { page: 'bot', params: queryObj };
-  if (first === 'website' || first === 'websites' || first === 'website-hosting') return { page: 'website', params: queryObj };
-  if (first === 'nodejs' || first === 'node' || first === 'nodejs-hosting') return { page: 'nodejs', params: queryObj };
-  if (first === 'lavalink' || first === 'lavalink-hosting') return { page: 'lavalink', params: queryObj };
-  if (first === 'pricing') return { page: 'pricing', params: queryObj };
+  // Old website URLs (bookmarks, old emails) land on the matching panel page.
+  if (first === 'home') return { page: 'servers', params: queryObj };
+  if (first === 'bot') return { page: 'servers', params: queryObj };
+  if (first === 'vps') return { page: 'vps-list', params: queryObj };
+  if (first === 'website' || first === 'websites' || first === 'website-hosting') return { page: 'website-list', params: queryObj };
+  if (first === 'nodejs' || first === 'node' || first === 'nodejs-hosting') return { page: 'nodejs-list', params: queryObj };
+  if (first === 'lavalink' || first === 'lavalink-hosting') return { page: 'lavalink-list', params: queryObj };
+  if (first === 'pricing') return { page: 'upgrade', params: queryObj };
+
+  // Public pages that still exist: status and the legal documents
   if (first === 'status') return { page: 'status', params: queryObj };
-  if (first === 'docs') return { page: 'docs', params: queryObj };
   if (first === 'terms' || first === 'tos') return { page: 'terms', params: { ...queryObj, initialSlug: 'terms' } };
   if (first === 'privacy') return { page: 'privacy', params: { ...queryObj, initialSlug: 'privacy' } };
   if (first === 'acceptable-use' || first === 'aup') return { page: 'acceptable-use', params: { ...queryObj, initialSlug: 'acceptable-use' } };
@@ -50,7 +52,7 @@ export function parseUrlToRoute(pathname: string, search: string): RouteState {
     if (pathParts[1] && first === 'servers') return { page: 'server', params: { ...queryObj, id: pathParts[1] } };
     return { page: 'servers', params: queryObj };
   }
-  // Native VPS panel. NOTE: /vps is the public VPS Hosting marketing page, so the customer panel lives under /my-vps.
+  // Native VPS panel (/vps itself is only an alias for it, see above).
   if (first === 'my-vps' || first === 'vps-panel') {
     if (pathParts[1] === 'deploy' || pathParts[1] === 'new') return { page: 'vps-deploy', params: queryObj };
     if (pathParts[1]) return { page: 'vps-server', params: { ...queryObj, id: pathParts[1] } };
@@ -133,15 +135,7 @@ export function routeToUrl(page: string, params?: Record<string, any>): string {
   };
 
   switch (page) {
-    case 'home': return `/${formatQuery(params)}`;
-    case 'vps': return `/vps${formatQuery(params)}`;
-    case 'bot': return `/bot${formatQuery(params)}`;
-    case 'website': return `/website${formatQuery(params)}`;
-    case 'nodejs': return `/nodejs${formatQuery(params)}`;
-    case 'lavalink': return `/lavalink${formatQuery(params)}`;
-    case 'pricing': return `/pricing${formatQuery(params)}`;
     case 'status': return `/status${formatQuery(params)}`;
-    case 'docs': return `/docs${formatQuery(params)}`;
     case 'terms': return `/terms${formatQuery(params)}`;
     case 'privacy': return `/privacy${formatQuery(params)}`;
     case 'acceptable-use': return `/acceptable-use${formatQuery(params)}`;

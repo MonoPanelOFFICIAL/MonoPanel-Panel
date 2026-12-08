@@ -22,7 +22,7 @@ export const AdminShell: React.FC<{ currentPage: string; onNavigate: (page: stri
       {hostingsLoaded && !hostingsConfigured && currentPage !== 'admin-hosting-types' && (
         <button type="button" onClick={() => onNavigate('admin-hosting-types')} className="mb-5 w-full text-left rounded-xl border border-border bg-bg-2 hover:bg-text-1 hover:text-bg px-4 py-3 flex items-center gap-3 transition-colors group">
           <Shapes className="h-4 w-4 shrink-0" />
-          <span className="text-xs text-text-2 group-hover:text-bg"><b className="text-text-1 group-hover:text-bg">Choose what you sell.</b> Pick your hosting types so the website only shows what you provide. <span className="underline">Open Hosting Types</span></span>
+          <span className="text-xs text-text-2 group-hover:text-bg"><b className="text-text-1 group-hover:text-bg">Choose what you sell.</b> Pick your hosting types so the panel only shows what you provide. <span className="underline">Open Hosting Types</span></span>
         </button>
       )}
 

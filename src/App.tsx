@@ -12,20 +12,13 @@ import { parseUrlToRoute, routeToUrl } from './lib/routing';
 import { SiteSidebar } from './components/SiteSidebar';
 import { PanelLayout } from './components/panel/PanelLayout';
 import { AdminShell } from './components/AdminShell';
-import { Footer } from './components/Footer';
+import { PublicBar } from './components/PublicBar';
 import { GlobalSearchModal } from './components/GlobalSearchModal';
-import { ScrollProgress } from './components/animation/ScrollFx';
 
-// Public Pages
-import { Home } from './pages/public/Home';
-import { VpsHosting } from './pages/public/VpsHosting';
-import { BotHosting } from './pages/public/BotHosting';
-import { Pricing } from './pages/public/Pricing';
+// Pages that work without signing in
 import { Status } from './pages/public/Status';
-import { Docs } from './pages/public/Docs';
 import { LegalPage } from './pages/public/LegalPage';
 import { NotFound } from './pages/public/NotFound';
-import { KindHosting } from './pages/public/KindHosting';
 import { HostingKind, ServerKind, kindInfo } from './hostingKinds';
 
 // Auth Pages
@@ -91,6 +84,11 @@ import { AdminVpsSettings } from './pages/admin/AdminVpsSettings';
 import { AdminVpsActivity } from './pages/admin/AdminVpsActivity';
 
 
+/** Pages a signed-out visitor may open. Everything else needs an account. */
+const PUBLIC_PAGES = ['status', 'terms', 'privacy', 'acceptable-use', 'legal', 'login', 'register', 'not-found'];
+/** Login and register are shown on their own, without any navigation around them. */
+const AUTH_PAGES = ['login', 'register'];
+
 /** Customer pages share one panel shell (tab strip, announcement bar, payment watcher). It stays mounted between pages. */
 const CustomerShell: React.FC<{ enabled: boolean; currentPage: string; params?: Record<string, any>; onNavigate: (p: string, params?: any) => void; children: React.ReactNode }> = ({ enabled, currentPage, params, onNavigate, children }) =>
   enabled ? <PanelLayout currentPage={currentPage} params={params} onNavigate={onNavigate}>{children}</PanelLayout> : <>{children}</>;
@@ -100,7 +98,7 @@ const CustomerShell: React.FC<{ enabled: boolean; currentPage: string; params?: 
  * so "//evil.com" or "/\\evil.com" must not get through (history.replaceState would also throw on a cross-origin URL).
  */
 function safeRedirectPath(value: unknown, fallback = '/servers'): string {
-  if (typeof value !== 'string' || !value.startsWith('/') || value.startsWith('//') || value.startsWith('/\\')) return fallback;
+  if (typeof value !== 'string' || value === '/' || !value.startsWith('/') || value.startsWith('//') || value.startsWith('/\\')) return fallback;
   try {
     const u = new URL(value, window.location.origin);
     if (u.origin !== window.location.origin || u.pathname === '/login' || u.pathname === '/register') return fallback;
@@ -115,11 +113,11 @@ function safeRedirectPath(value: unknown, fallback = '/servers'): string {
  * that does not sell (say) VPS has no VPS page anywhere, even for someone typing the address by hand.
  */
 function kindOfPage(page: string, params: any): HostingKind | null {
-  if (page === 'bot' || page === 'servers') return 'bot';
-  if (page === 'vps' || page === 'vps-list' || page === 'vps-deploy' || page === 'vps-server') return 'vps';
-  if (page === 'website' || page === 'website-list') return 'website';
-  if (page === 'nodejs' || page === 'nodejs-list') return 'nodejs';
-  if (page === 'lavalink' || page === 'lavalink-list') return 'lavalink';
+  if (page === 'servers') return 'bot';
+  if (page === 'vps-list' || page === 'vps-deploy' || page === 'vps-server') return 'vps';
+  if (page === 'website-list') return 'website';
+  if (page === 'nodejs-list') return 'nodejs';
+  if (page === 'lavalink-list') return 'lavalink';
   if (page === 'server-create') return (params?.kind as ServerKind) || 'bot';
   return null;
 }
@@ -180,8 +178,7 @@ function AppContent() {
   useEffect(() => {
     if (loading) return;
 
-    const publicPages = ['home', 'bot', 'vps', 'website', 'nodejs', 'lavalink', 'pricing', 'status', 'docs', 'terms', 'privacy', 'acceptable-use', 'legal', 'login', 'register', 'not-found'];
-    const isPublic = publicPages.includes(currentPage);
+    const isPublic = PUBLIC_PAGES.includes(currentPage);
     const isAdmin = currentPage.startsWith('admin-');
 
     if (!user && !isPublic) {
@@ -191,6 +188,9 @@ function AppContent() {
       window.history.replaceState({}, '', targetUrl);
       setCurrentPage('login');
       setPageParams({ redirect: fullPath });
+    } else if (user && window.location.pathname === '/') {
+      // The bare address is only an entry point: show the real panel URL
+      window.history.replaceState({}, '', routeToUrl(currentPage, pageParams));
     } else if (user && (currentPage === 'login' || currentPage === 'register')) {
       // Authenticated user visits auth page -> return to requested path or dashboard
       const redirectUrl = safeRedirectPath(pageParams?.redirect);
@@ -224,7 +224,8 @@ function AppContent() {
     return null;
   }
 
-  const isPublicPage = ['home', 'bot', 'vps', 'website', 'nodejs', 'lavalink', 'pricing', 'status', 'docs', 'terms', 'privacy', 'acceptable-use', 'legal', 'login', 'register', 'not-found'].includes(currentPage);
+  const isPublicPage = PUBLIC_PAGES.includes(currentPage);
+  const isAuthPage = AUTH_PAGES.includes(currentPage);
   const isAdminPage = currentPage.startsWith('admin-');
   const isCustomerPage = !isPublicPage && !isAdminPage;
 
@@ -280,13 +281,7 @@ function AppContent() {
     <PageTransition routeKey={page}>
               <div className="flex-1 flex flex-col">
                 {/* Public Views */}
-                {page === 'home' && <Home onNavigate={handleNavigate} />}
-                {page === 'bot' && <BotHosting onNavigate={handleNavigate} />}
-                {(page === 'website' || page === 'nodejs' || page === 'lavalink') && <KindHosting kind={page} onNavigate={handleNavigate} />}
-                {page === 'vps' && <VpsHosting onNavigate={handleNavigate} />}
-                {page === 'pricing' && <Pricing onNavigate={handleNavigate} />}
                 {page === 'status' && <Status />}
-                {page === 'docs' && <Docs />}
                 {page === 'terms' && <LegalPage initialSlug="terms" onNavigate={handleNavigate} />}
                 {page === 'privacy' && <LegalPage initialSlug="privacy" onNavigate={handleNavigate} />}
                 {page === 'acceptable-use' && <LegalPage initialSlug="acceptable-use" onNavigate={handleNavigate} />}
@@ -359,27 +354,31 @@ function AppContent() {
             </PageTransition>
   );
   const adminShell = isAdminPage && !!user;
+  // The sidebar is for signed-in users. Signed-out visitors get the bare page (login/register) or a slim bar (status, legal, 404).
+  const showSidebar = !!user;
+  const solo = !showSidebar;
   return (
     <div className="mp-app selection:bg-text-1 selection:text-bg">
       <a href="#mp-content" className="skip-link">Skip to main content</a>
-      <ScrollProgress />
 
       {/* Global Search Command Palette */}
-      <GlobalSearchModal
-        isOpen={isSearchOpen}
-        onClose={() => setIsSearchOpen(false)}
-        onNavigate={handleNavigate}
-      />
+      {user && (
+        <GlobalSearchModal
+          isOpen={isSearchOpen}
+          onClose={() => setIsSearchOpen(false)}
+          onNavigate={handleNavigate}
+        />
+      )}
 
-      {/* Same sidebar / bottom bar / drawer as MonoPanel Home, on every page */}
-      <SiteSidebar currentPage={currentPage} onNavigate={handleNavigate} onOpenSearch={() => setIsSearchOpen(true)} />
+      {showSidebar && <SiteSidebar currentPage={currentPage} onNavigate={handleNavigate} onOpenSearch={() => setIsSearchOpen(true)} />}
+      {solo && !isAuthPage && <PublicBar onNavigate={handleNavigate} />}
 
-      <main className="mp-main" id="mp-content">
-        {/* Maintenance Mode Warning Banner for Public Pages */}
+      <main className={`mp-main${solo ? ' mp-main--solo' : ''}${isAuthPage ? ' mp-main--auth' : ''}`} id="mp-content">
+        {/* Maintenance banner for pages that stay open during maintenance */}
         {maintenanceMode && isPublicPage && (
-          <div className="mb-4 rounded-xl border border-border bg-text-1 text-bg py-2.5 px-4 text-center text-xs font-bold font-mono tracking-wide flex items-center justify-center gap-2">
+          <div className="mb-4 rounded-xl border border-yellow-500/30 bg-yellow-500/10 py-2.5 px-4 text-center text-xs font-semibold font-mono tracking-wide text-yellow-300 flex items-center justify-center gap-2">
             <ShieldAlert className="h-4 w-4 shrink-0" />
-            <span>PLATFORM UNDER MAINTENANCE: Billing and account write operations are temporarily frozen.</span>
+            <span>Platform under maintenance: billing and account changes are temporarily frozen.</span>
           </div>
         )}
 
@@ -393,13 +392,14 @@ function AppContent() {
           )}
         </div>
 
-        {/* Footer: Home-style hairline footer on app pages, the full footer on public pages */}
-        {isPublicPage ? (
-          <Footer onNavigate={handleNavigate} />
-        ) : (
+        {!isAuthPage && (
           <footer className="mp-footer">
             <span>© 2025–2026 {brandName || 'Platform'}</span>
-            <span className="hidden sm:inline">{adminShell ? 'Admin control panel' : 'Account & billing portal'}</span>
+            <span className="flex items-center gap-4">
+              <a href={routeToUrl('status')} onClick={e => { e.preventDefault(); handleNavigate('status'); }}>Status</a>
+              <a href={routeToUrl('terms')} onClick={e => { e.preventDefault(); handleNavigate('terms'); }}>Terms</a>
+              <a href={routeToUrl('privacy')} onClick={e => { e.preventDefault(); handleNavigate('privacy'); }}>Privacy</a>
+            </span>
           </footer>
         )}
       </main>

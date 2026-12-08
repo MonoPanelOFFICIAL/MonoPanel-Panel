@@ -29,7 +29,7 @@ const PaymentWatcher: React.FC = () => {
   }, [refresh]);
   if (state === 'idle') return null;
   return (
-    <div className={cx('mb-4 rounded-xl border px-4 py-3 text-xs flex items-center gap-2.5', state === 'paid' ? 'border-white/25 bg-white/[0.07] text-text-1' : 'border-border bg-bg-2 text-text-2')}>
+    <div className={cx('mb-4 rounded-xl border px-4 py-3 text-xs flex items-center gap-2.5', state === 'paid' ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300' : 'border-border bg-bg-2 text-text-2')}>
       {state === 'checking' ? <Loader2 className="h-4 w-4 animate-spin" /> : state === 'paid' ? <CheckCircle2 className="h-4 w-4" /> : <Info className="h-4 w-4" />}
       {state === 'checking' && 'Payment received, activating your plan…'}
       {state === 'paid' && 'Payment confirmed. Your plan is active and your servers have been upgraded.'}

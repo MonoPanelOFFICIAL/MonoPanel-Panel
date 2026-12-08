@@ -133,7 +133,7 @@ export const Register: React.FC<RegisterProps> = ({ onNavigate }) => {
   } : {};
 
   return (
-    <motion.div {...motionDivProps} className="min-h-[calc(100vh-8rem)] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+    <motion.div {...motionDivProps} className="min-h-dvh flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
       <div className="w-full max-w-md space-y-8">
         
         {/* Header */}

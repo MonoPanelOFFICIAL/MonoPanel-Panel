@@ -56,7 +56,7 @@ export const AdminHostingTypes: React.FC = () => {
       <PageHeader
         icon={<Shapes className="h-6 w-6 text-amber-400" />}
         title="Hosting Types"
-        subtitle="Choose what you sell. Anything you leave off is removed from the website, the customer panel, checkout and the API."
+        subtitle="Choose what you sell. Anything you leave off is removed from the customer panel, checkout and the API."
         actions={<Btn variant="primary" busy={busy} disabled={!dirty || !picked.length} onClick={save}><Save className="h-4 w-4" />{view.configured ? 'Save changes' : 'Save selection'}</Btn>}
       />
 
@@ -65,7 +65,7 @@ export const AdminHostingTypes: React.FC = () => {
           <Info className="h-5 w-5 text-amber-400 shrink-0" />
           <div className="text-xs text-zinc-300 space-y-1">
             <p className="font-bold text-white">Choose what your host provides</p>
-            <p>The site is currently showing the starting selection from your <span className="font-mono">.env</span> (<b>{view.enabled.map(k => view.kinds.find(x => x.id === k)?.label || k).join(', ')}</b>). Untick the types you do not run and save: the website, customer panel and checkout update immediately, with no rebuild or restart. Customers never see (or buy) a service you do not offer.</p>
+            <p>The panel is currently showing the starting selection from your <span className="font-mono">.env</span> (<b>{view.enabled.map(k => view.kinds.find(x => x.id === k)?.label || k).join(', ')}</b>). Untick the types you do not run and save: the website, customer panel and checkout update immediately, with no rebuild or restart. Customers never see (or buy) a service you do not offer.</p>
           </div>
         </div>
       )}

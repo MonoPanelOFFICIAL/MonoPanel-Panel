@@ -83,7 +83,7 @@ export const ConfirmModal: React.FC<{ open: boolean; title: string; children: Re
   );
 
 export const StatusDot: React.FC<{ tone: 'green' | 'amber' | 'red' | 'zinc' | 'blue'; pulse?: boolean }> = ({ tone, pulse }) => (
-  <span className={cx('inline-block h-2 w-2 rounded-full', { green: 'bg-emerald-500', amber: 'bg-amber-400', red: 'bg-red-500', zinc: 'bg-zinc-500', blue: 'bg-sky-400' }[tone], pulse && 'animate-pulse')} />
+  <span className={cx('inline-block h-2 w-2 rounded-full', { green: 'bg-emerald-500', amber: 'bg-yellow-400', red: 'bg-red-500', zinc: 'bg-zinc-500', blue: 'bg-sky-400' }[tone], pulse && 'animate-pulse')} />
 );
 
 /** "5 minutes ago" without pulling in a date library. */

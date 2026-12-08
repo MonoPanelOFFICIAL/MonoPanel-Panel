@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
   Search, Shield, HelpCircle,
-  Activity, User, Sparkles, BookOpen,
+  Activity, User, Sparkles,
   CreditCard, Tag, ArrowRight, X, Package,
   Users, Megaphone, ShoppingBag, MessageSquare, Link2, Server
 } from 'lucide-react';
@@ -47,7 +47,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({ isOpen, on
       {
         id: 'nav_dashboard',
         title: enabledHostings.includes('bot') ? 'My Servers' : 'My Hosting',
-        subtitle: 'View your credit balance, recent orders, and quick links',
+        subtitle: 'Your servers, their status and resource usage',
         category: 'navigation',
         icon: User,
         action: () => onNavigate(enabledHostings.includes('bot') ? 'servers' : (HOSTING_KINDS.find(k => enabledHostings.includes(k.id))?.panelPage || 'servers'))
@@ -61,12 +61,20 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({ isOpen, on
         action: () => onNavigate(k.panelPage)
       })),
       {
-        id: 'nav_pricing',
-        title: 'Pricing & Plans',
-        subtitle: 'Browse hosting plans',
+        id: 'nav_upgrade',
+        title: 'Upgrade & Plans',
+        subtitle: 'Compare hosting plans and upgrade your servers',
         category: 'navigation',
         icon: Sparkles,
-        action: () => onNavigate('pricing')
+        action: () => onNavigate('upgrade')
+      },
+      {
+        id: 'nav_store',
+        title: 'Store',
+        subtitle: 'Spend your coins on extra resources',
+        category: 'navigation',
+        icon: ShoppingBag,
+        action: () => onNavigate('store')
       },
       {
         id: 'nav_billing',
@@ -94,19 +102,11 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({ isOpen, on
       },
       {
         id: 'nav_status',
-        title: 'Public Infrastructure Status',
+        title: 'Infrastructure Status',
         subtitle: 'Real-time telemetry, uptime and component health',
         category: 'navigation',
         icon: Activity,
         action: () => onNavigate('status')
-      },
-      {
-        id: 'nav_docs',
-        title: 'Documentation & Guides',
-        subtitle: 'API guides, billing FAQs & troubleshooting',
-        category: 'navigation',
-        icon: BookOpen,
-        action: () => onNavigate('docs')
       }
     ];
 

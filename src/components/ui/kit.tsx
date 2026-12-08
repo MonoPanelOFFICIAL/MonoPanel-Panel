@@ -26,8 +26,8 @@ export const Btn: React.FC<BtnProps> = ({ variant = 'ghost', size = 'md', busy, 
     primary: 'bg-text-1 text-bg border border-text-1 font-semibold hover:bg-bg hover:text-text-1',
     ghost: 'bg-bg-2 text-text-2 border border-border hover:bg-text-1 hover:text-bg hover:border-text-1',
     dark: 'bg-bg text-text-2 border border-border hover:bg-text-1 hover:text-bg hover:border-text-1',
-    danger: 'bg-transparent text-text-2 border border-dashed border-white/35 hover:bg-text-1 hover:text-bg hover:border-text-1 hover:border-solid',
-    success: 'bg-bg-2 text-text-1 border border-white/25 hover:bg-text-1 hover:text-bg hover:border-text-1',
+    danger: 'bg-red-500/10 text-red-300 border border-red-500/30 hover:bg-red-500 hover:text-white hover:border-red-500',
+    success: 'bg-emerald-500/10 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500 hover:text-black hover:border-emerald-500',
   }[variant];
   return (
     <button {...rest} disabled={disabled || busy} className={cx('inline-flex items-center justify-center gap-1.5 rounded-[10px] transition-all duration-200 active:scale-[0.97] disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none font-medium', size === 'sm' ? 'px-2.5 py-1.5 text-[11px]' : 'px-4 py-2.5 text-[13px]', v, className)}>
@@ -70,13 +70,13 @@ export const Toggle: React.FC<{ checked: boolean; onChange: (v: boolean) => void
 );
 
 export const Badge: React.FC<{ tone?: 'green' | 'amber' | 'red' | 'zinc' | 'blue'; children: React.ReactNode; className?: string }> = ({ tone = 'zinc', children, className }) => {
-  // Home is black and white, so tone is carried by brightness and border style rather than hue:
-  // green = solid ink (healthy), blue = bright outline (in progress), amber = outline, red = dashed (needs attention), zinc = quiet.
+  // The surfaces are black and white, but status keeps its colour so it can be read at a glance:
+  // green = healthy, blue = in progress, amber = warning, red = needs attention, zinc = quiet.
   const t = {
-    green: 'bg-text-1 text-bg border-text-1 font-semibold',
-    blue: 'bg-white/[0.08] text-text-1 border-white/40',
-    amber: 'bg-white/[0.04] text-text-2 border-white/25',
-    red: 'bg-transparent text-text-3 border-dashed border-white/40',
+    green: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/25',
+    blue: 'bg-sky-500/10 text-sky-400 border-sky-500/25',
+    amber: 'bg-yellow-500/10 text-yellow-300 border-yellow-500/25',
+    red: 'bg-red-500/10 text-red-400 border-red-500/25',
     zinc: 'bg-bg-3 text-text-3 border-border',
   }[tone];
   return <span className={cx('inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-mono border whitespace-nowrap', t, className)}>{children}</span>;
@@ -113,7 +113,7 @@ export function useToast(): [React.ReactNode, (type: 'success' | 'error', messag
     setT({ type, message }); window.clearTimeout(timer.current); timer.current = window.setTimeout(() => setT(null), 4500);
   }, []);
   const node = t ? (
-    <div className={cx('fixed bottom-[calc(1.25rem+env(safe-area-inset-bottom))] max-[860px]:bottom-[calc(4.5rem+env(safe-area-inset-bottom))] right-5 left-5 sm:left-auto z-[500] sm:max-w-sm flex items-start gap-2.5 px-4 py-3 rounded-xl border shadow-2xl shadow-black/60 text-xs font-medium bg-bg-2', t.type === 'success' ? 'border-white/30 text-text-1' : 'border-dashed border-white/40 text-text-2')} role="status">
+    <div className={cx('fixed bottom-[calc(1.25rem+env(safe-area-inset-bottom))] max-[860px]:bottom-[calc(4.5rem+env(safe-area-inset-bottom))] right-5 left-5 sm:left-auto z-[500] sm:max-w-sm flex items-start gap-2.5 px-4 py-3 rounded-xl border shadow-2xl shadow-black/60 text-xs font-medium bg-bg-2', t.type === 'success' ? 'border-emerald-500/30 text-emerald-300' : 'border-red-500/30 text-red-300')} role="status">
       {t.type === 'success' ? <CheckCircle2 className="h-4 w-4 shrink-0 mt-px" /> : <AlertTriangle className="h-4 w-4 shrink-0 mt-px" />}<span>{t.message}</span>
     </div>
   ) : null;

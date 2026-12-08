@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-  Home, BookOpen, Activity, Tag, Server, Cloud, Globe, Hexagon, Music, CreditCard, LifeBuoy, Mail, Settings, Shield,
-  Search, LogOut, Menu, X, ChevronRight, ChevronDown, ArrowLeft, LogIn, Sparkles
+  Activity, Server, CreditCard, LifeBuoy, Mail, Settings, Shield,
+  Search, LogOut, Menu, X, ChevronRight, ChevronDown, ArrowLeft
 } from 'lucide-react';
 import { useAuth } from '../lib/AuthContext';
 import { useBranding } from '../lib/BrandingContext';
@@ -9,17 +9,17 @@ import { useTheme } from '../lib/ThemeContext';
 import { apiRequest } from '../lib/api';
 import { routeToUrl } from '../lib/routing';
 import { useScopedNav } from '../lib/navStore';
-import { HOSTING_KINDS, HostingKind, kindInfo } from '../hostingKinds';
+import { kindInfo } from '../hostingKinds';
 import { ADMIN_GROUPS } from './navModel';
-import { buildPanelTabs, PANEL_PAGES } from './panelNav';
+import { buildPanelTabs } from './panelNav';
 
 /**
- * The one and only main navigation, on every page and every screen size (same markup on desktop and phones: on a phone it
- * simply slides in from the left behind a menu button). What it lists depends on where you are:
- *   - public pages      : the website (Home, hosting types, Pricing, Status, Docs) + your account links when signed in
- *   - dashboard pages   : the panel (Servers, VPS, Websites ... Store, Earn) + account links
- *   - a server's pages  : that server's own tabs (Console, Files, Backups ...), published by the page through navStore
- *   - admin pages       : the admin menu
+ * The one and only main navigation of the hosting panel, the same markup on desktop and phones (on a phone it slides in
+ * from the left behind a menu button). What it lists depends on where you are:
+ *   - dashboard pages : Hosting (one entry per type you sell), Manage (Upgrade, Store, Earn, Addons) and Account
+ *   - a server's pages: that server's own tabs (Console, Files, Backups ...), published by the page through navStore
+ *   - admin pages     : the admin menu
+ * It is only shown to signed-in users; signed-out visitors get the login page or the slim PublicBar.
  */
 interface Props {
   currentPage: string;
@@ -27,14 +27,10 @@ interface Props {
   onOpenSearch?: () => void;
 }
 
-const KIND_ICON: Record<HostingKind, React.ComponentType<{ className?: string; width?: number; height?: number }>> = {
-  bot: Server, vps: Cloud, website: Globe, nodejs: Hexagon, lavalink: Music
-};
-
 const STAFF_ROLES = ['admin', 'super_admin', 'support', 'moderator'];
 const COLLAPSE_KEY = 'mp_nav_collapsed';
 const loadCollapsed = (): string[] => {
-  try { const v = JSON.parse(localStorage.getItem(COLLAPSE_KEY) || 'null'); return Array.isArray(v) ? v : ['Website']; } catch { return ['Website']; }
+  try { const v = JSON.parse(localStorage.getItem(COLLAPSE_KEY) || 'null'); return Array.isArray(v) ? v : []; } catch { return []; }
 };
 
 type GoFn = (page: string, params?: any) => (e: React.MouseEvent) => void;
@@ -77,7 +73,7 @@ export const SiteSidebar: React.FC<Props> = ({ currentPage, onNavigate, onOpenSe
   const isStaff = !!user && STAFF_ROLES.includes(user.role);
   const adminMode = isStaff && currentPage.startsWith('admin-');
   const serverMode = !!scoped && (currentPage === 'server' || currentPage === 'vps-server');
-  const panelMode = !!user && !adminMode && !serverMode && PANEL_PAGES.includes(currentPage);
+  const panelMode = !!user && !adminMode && !serverMode;
   const logoSrc = (!logoFailed && themeAssets?.logoUrl?.trim()) || '/assets/icon.png';
   const name = brandName || 'MonoPanel';
 
@@ -116,8 +112,14 @@ export const SiteSidebar: React.FC<Props> = ({ currentPage, onNavigate, onOpenSe
   };
 
   const panelTabs = useMemo(() => buildPanelTabs(enabledHostings), [enabledHostings]);
+  const hostingTabs = panelTabs.filter(t => !!t.kind || t.page === 'server-create');
+  const manageTabs = panelTabs.filter(t => !t.kind && t.page !== 'server-create');
+  const renderTab = (t: (typeof panelTabs)[number]) => {
+    const I = t.icon;
+    const on = t.match.includes(currentPage) || (currentPage === 'server-create' && t.page === 'server-create');
+    return <Item key={t.page} go={go} page={t.page} params={t.params} icon={<I width={16} height={16} />} label={t.label} active={on} />;
+  };
   const firstPanelPage = enabledHostings.length ? kindInfo(enabledHostings[0])!.panelPage : 'servers';
-  const kinds = HOSTING_KINDS.filter(k => enabledHostings.includes(k.id));
 
   const toggle = (t: string) => setCollapsed(c => {
     const n = c.includes(t) ? c.filter(x => x !== t) : [...c, t];
@@ -134,26 +136,6 @@ export const SiteSidebar: React.FC<Props> = ({ currentPage, onNavigate, onOpenSe
   const ic = (I: React.ComponentType<{ width?: number; height?: number; 'aria-hidden'?: boolean }>, size = 16) => <I width={size} height={size} aria-hidden={true} />;
 
   // ── blocks ────────────────────────────────────────────────────────────────
-  const website = (compact: boolean) => {
-    const s = compact ? 15 : 16;
-    return (
-      <>
-        <Item go={go} page="home" icon={ic(Home, s)} label="Home" active={currentPage === 'home'} compact={compact} />
-        {kinds.map(k => <Item key={k.id} go={go} page={k.publicPage} icon={ic(KIND_ICON[k.id], s)} label={k.label} active={currentPage === k.publicPage} compact={compact} />)}
-        <Item go={go} page="pricing" icon={ic(Tag, s)} label="Pricing" active={currentPage === 'pricing'} compact={compact} />
-        <Item go={go} page="status" icon={ic(Activity, s)} label="Status" active={currentPage === 'status'} compact={compact} />
-        <Item go={go} page="docs" icon={ic(BookOpen, s)} label="Docs" active={currentPage === 'docs'} compact={compact} />
-      </>
-    );
-  };
-
-  const websiteGroup = (
-    <div className="mp-nav-group">
-      <Title shut={collapsed.includes('Website')} onToggle={() => toggle('Website')}>Website</Title>
-      {!collapsed.includes('Website') && website(true)}
-    </div>
-  );
-
   const accountGroup = user && (
     <div className="mp-nav-group">
       <Title>Account</Title>
@@ -162,6 +144,7 @@ export const SiteSidebar: React.FC<Props> = ({ currentPage, onNavigate, onOpenSe
       <Item go={go} page="support" icon={ic(LifeBuoy, 15)} label="Support" active={currentPage === 'support'} compact />
       <Item go={go} page="mail" icon={ic(Mail, 15)} label="Mail" active={currentPage === 'mail'} badge={unread} compact />
       <Item go={go} page="activity" icon={ic(Activity, 15)} label="Activity log" active={currentPage === 'activity'} compact />
+      <Item go={go} page="status" icon={ic(Activity, 15)} label="Network status" active={currentPage === 'status'} compact />
       <Item go={go} page="settings" icon={ic(Settings, 15)} label="Settings" active={currentPage === 'settings'} compact />
       {isStaff && <Item go={go} page="admin-dashboard" icon={ic(Shield, 15)} label="Admin panel" active={false} compact />}
     </div>
@@ -183,7 +166,6 @@ export const SiteSidebar: React.FC<Props> = ({ currentPage, onNavigate, onOpenSe
           </div>
         ))}
         {accountGroup}
-        {websiteGroup}
       </>
     );
   } else if (adminMode) {
@@ -210,28 +192,19 @@ export const SiteSidebar: React.FC<Props> = ({ currentPage, onNavigate, onOpenSe
             </div>
           );
         })}
-        {websiteGroup}
       </>
     );
   } else if (panelMode) {
     main = (
       <>
         <div className="mp-nav-group">
-          <Title>Panel</Title>
-          {panelTabs.map(t => {
-            const I = t.icon;
-            const on = t.match.includes(currentPage) || (currentPage === 'server-create' && t.page === 'server-create');
-            return <Item key={t.page} go={go} page={t.page} params={t.params} icon={<I width={16} height={16} />} label={t.label} active={on} />;
-          })}
+          <Title>Hosting</Title>
+          {hostingTabs.map(renderTab)}
         </div>
-        {accountGroup}
-        {websiteGroup}
-      </>
-    );
-  } else {
-    main = (
-      <>
-        <div className="mp-nav-group">{website(false)}</div>
+        <div className="mp-nav-group">
+          <Title>Manage</Title>
+          {manageTabs.map(renderTab)}
+        </div>
         {accountGroup}
       </>
     );
@@ -250,7 +223,7 @@ export const SiteSidebar: React.FC<Props> = ({ currentPage, onNavigate, onOpenSe
           <ArrowLeft width={14} height={14} aria-hidden="true" />Exit to my servers
         </a>
       )}
-      {user ? (
+      {user && (
         <div className="site-user-card">
           {user.avatarUrl
             ? <img src={user.avatarUrl} alt="" />
@@ -261,17 +234,12 @@ export const SiteSidebar: React.FC<Props> = ({ currentPage, onNavigate, onOpenSe
           </div>
           <button type="button" onClick={() => { logout(); setOpen(false); }} title="Sign out" aria-label="Sign out"><LogOut width={15} height={15} aria-hidden="true" /></button>
         </div>
-      ) : (
-        <div className="site-auth-row">
-          <a href={routeToUrl('login')} onClick={go('login')} className="btn-secondary"><LogIn width={14} height={14} aria-hidden="true" />Sign in</a>
-          <a href={routeToUrl('register')} onClick={go('register')} className="btn-primary"><Sparkles width={14} height={14} aria-hidden="true" />Get started</a>
-        </div>
       )}
     </div>
   );
 
   const logo = (
-    <a href={routeToUrl('home')} onClick={go('home')} className="site-sidebar-logo">
+    <a href={routeToUrl(firstPanelPage)} onClick={go(firstPanelPage)} className="site-sidebar-logo">
       <img src={logoSrc} alt="" width={29} height={29} onError={() => setLogoFailed(true)} />
       <span>{name}</span>
     </a>
